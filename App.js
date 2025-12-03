@@ -8,6 +8,7 @@ import InsightsScreen from "./screens/InsightsScreen";
 import ExercisesScreen from "./screens/ExercisesScreen";
 import TrendsScreen from "./screens/TrendsScreen";
 import SettingsScreen from "./screens/SettingsScreen";
+import ExerciseAnimationScreen from "./screens/ExerciseAnimationScreen";
 
 export const SCREENS = {
   WELCOME: "welcome",
@@ -18,13 +19,19 @@ export const SCREENS = {
   EXERCISES: "exercises",
   TRENDS: "trends",
   SETTINGS: "settings",
+  EXERCISE_ANIMATION: "exercise_animation",
 };
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState(SCREENS.WELCOME);
   const [user, setUser] = useState(null);
 
-  const navigate = (screen) => setCurrentScreen(screen);
+  const [routeParams, setRouteParams] = useState({});
+
+  const navigate = (screen, params = {}) => {
+    setRouteParams(params);
+    setCurrentScreen(screen);
+  };
 
   const renderScreen = () => {
     switch (currentScreen) {
@@ -44,6 +51,14 @@ export default function App() {
         return <TrendsScreen navigate={navigate} />;
       case SCREENS.SETTINGS:
         return <SettingsScreen navigate={navigate} user={user} />;
+      case SCREENS.EXERCISE_ANIMATION:
+        return (
+          <ExerciseAnimationScreen
+            navigate={navigate}
+            route={{ params: routeParams }}
+          />
+        );
+
       default:
         return <WelcomeScreen navigate={navigate} />;
     }

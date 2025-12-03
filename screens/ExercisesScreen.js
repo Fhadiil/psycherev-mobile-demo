@@ -77,6 +77,11 @@ export default function ExercisesScreen({ navigate }) {
               Get comfortable and follow the guided instructions...
             </Text>
             <TouchableOpacity
+              onPress={() =>
+                navigate(SCREENS.EXERCISE_ANIMATION, {
+                  exercise: selectedExercise,
+                })
+              }
               className="py-3 rounded-lg"
               style={{ backgroundColor: "#3b82f6" }}
             >

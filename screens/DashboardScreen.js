@@ -1,10 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  Dimensions,
+} from "react-native";
 import { SCREENS } from "../App";
+import { LineChart } from "react-native-chart-kit";
 
+const screenWidth = Dimensions.get("window").width;
 const randomBetween = (min, max) => Math.random() * (max - min) + min;
 
 export default function DashboardScreen({ navigate, user }) {
+  const [hrData, setHrData] = useState([70, 72, 76, 80, 78, 74]);
+  const [stressData, setStressData] = useState([40, 45, 50, 55, 60, 50]);
   const [heartRate, setHeartRate] = useState(72);
   const [eda, setEda] = useState(0.3);
   const [temp, setTemp] = useState(36.5);
@@ -23,6 +33,10 @@ export default function DashboardScreen({ navigate, user }) {
       setTemp(parseFloat(newTemp.toFixed(1)));
       setStressScore(Math.round(newStress));
 
+      setHrData((prev) => [...prev.slice(1), Math.round(newHR)]);
+      setStressData((prev) => [...prev.slice(1), Math.round(newStress)]);
+
+      // Alerts
       if (newHR > 100 || newStress > 70 || newEDA > 0.7) {
         setAlert({
           type: newHR > 100 ? "heart_rate" : newStress > 70 ? "stress" : "eda",
@@ -129,6 +143,26 @@ export default function DashboardScreen({ navigate, user }) {
             bgColor="#ffedd5"
             textColor="#f97316"
           />
+
+          <Text className="text-lg font-bold mt-6">
+            Last 10 Seconds — Heart Rate
+          </Text>
+          <LineChart
+            data={{ labels: [], datasets: [{ data: hrData }] }}
+            width={screenWidth * 0.9}
+            height={180}
+            chartConfig={chartConfig}
+            style={{ borderRadius: 16, marginVertical: 8 }}
+          />
+
+          <Text className="text-lg font-bold mt-6">Stress Trend</Text>
+          <LineChart
+            data={{ labels: [], datasets: [{ data: stressData }] }}
+            width={screenWidth * 0.9}
+            height={180}
+            chartConfig={chartConfig}
+            style={{ borderRadius: 16, marginVertical: 8 }}
+          />
         </View>
 
         <View className="px-6 pb-6">
@@ -183,3 +217,12 @@ function MetricCard({ emoji, label, value, unit, bgColor, textColor }) {
     </View>
   );
 }
+
+const chartConfig = {
+  backgroundColor: "#fff",
+  backgroundGradientFrom: "#fff",
+  backgroundGradientTo: "#fff",
+  decimalPlaces: 0,
+  color: () => `#6d28d9`,
+  labelColor: () => "#666",
+};
